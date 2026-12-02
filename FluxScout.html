@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>FluxScout — Darshos</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #102a43;
+      --blue: #1769aa;
+      --green: #18794e;
+      --red: #b42318;
+      --amber: #805500;
+      --ink: #192b3a;
+      --muted: #526575;
+      --line: #d7e0e8;
+      --page: #f3f6f9;
+      --white: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button {
+      min-height: 42px;
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #78b7e5;
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      padding: 18px max(16px, calc((100% - 1200px) / 2));
+      color: var(--white);
+      background: var(--navy);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-row h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+    }
+
+    .brand-row p { margin: 3px 0 0; color: #d6e5f1; }
+    .topbar .tag { color: #d6e5f1; }
+
+    .shell {
+      max-width: 1200px;
+      margin: auto;
+      padding: 18px 16px 48px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--navy);
+      background: var(--white);
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .tab[aria-selected="true"] {
+      border-color: var(--blue);
+      color: var(--white);
+      background: var(--blue);
+    }
+
+    .tab small { display: block; opacity: .8; font-weight: 500; }
+
+    .panel, .card, .chart-card, .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--white);
+      box-shadow: 0 2px 8px #102a4309;
+    }
+
+    .panel { padding: clamp(16px, 3vw, 24px); }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-heading {
+      margin: 0 0 4px;
+      color: var(--navy);
+      font-size: 1.35rem;
+    }
+
+    .section-intro { margin: 0 0 18px; color: var(--muted); }
+
+    .notice {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid;
+      border-radius: 9px;
+    }
+
+    .notice.info { color: #17496f; background: #eaf3fb; border-color: #b8d7ef; }
+    .notice.warning { color: #604000; background: #fff4d6; border-color: #f0d48b; }
+    .notice.error { color: #75211a; background: #fcebea; border-color: #efb4ae; }
+    .notice.success { color: #145a3c; background: #e8f5ee; border-color: #a7d6ba; }
+    .hidden { display: none !important; }
+
+    .grid { display: grid; gap: 14px; }
+    .form-grid { grid-template-columns: repeat(5, minmax(130px, 1fr)); align-items: end; }
+    .settings-grid { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+
+    label {
+      display: block;
+      color: var(--navy);
+      font-size: .9rem;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 5px;
+      padding: 10px 11px;
+      border: 1px solid #aebdca;
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    input[type="file"] { padding: 7px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0; }
+
+    .btn {
+      padding: 9px 14px;
+      border: 1px solid #aebdca;
+      border-radius: 8px;
+      color: var(--navy);
+      background: var(--white);
+      font-weight: 700;
+    }
+
+    .btn.primary { color: var(--white); background: var(--blue); border-color: var(--blue); }
+    .btn.danger { color: var(--red); border-color: #e6aaa5; }
+    .btn.small { min-height: 34px; padding: 5px 9px; font-size: .88rem; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .muted, .help { color: var(--muted); font-size: .88rem; }
+    .help { margin: 6px 0 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--navy);
+      background: #edf2f6;
+      font-size: .88rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    .row-actions { display: flex; gap: 6px; }
+
+    .period-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 14px;
+      border: 1px solid #c8ddeb;
+      border-radius: 10px;
+      background: #edf4fa;
+    }
+
+    .period-bar label { min-width: 145px; }
+    .period-title { align-self: center; margin-right: auto; color: var(--navy); font-weight: 750; }
+
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 14px 0; }
+    .card { padding: 15px; }
+    .card .label { color: var(--muted); font-size: .86rem; }
+    .card .value {
+      display: block;
+      margin-top: 5px;
+      color: var(--navy);
+      font-size: clamp(1.12rem, 2.4vw, 1.55rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .positive { color: var(--green) !important; }
+    .negative { color: var(--red) !important; }
+    .neutral { color: var(--muted) !important; }
+
+    .status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status.favourable { color: var(--green); background: #e8f5ee; }
+    .status.adverse { color: var(--red); background: #fcebea; }
+    .status.on-budget { color: var(--muted); background: #edf1f4; }
+    .status.manual-review { color: var(--amber); background: #fff4d6; }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .chart-card { min-height: 300px; padding: 14px; }
+    .chart-card h3 { margin: 0 0 8px; color: var(--navy); font-size: 1rem; }
+    .chart-card canvas { width: 100% !important; height: 245px !important; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .summary-card { padding: 14px; }
+    .summary-card h3 { margin: 0 0 9px; color: var(--navy); font-size: 1rem; }
+    .summary-card p { margin: 4px 0; }
+
+    .advisory-card {
+      margin: 12px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 9px;
+      background: var(--white);
+    }
+
+    .advisory-card.high { border-left-color: var(--red); }
+    .advisory-card.warning { border-left-color: #d19100; }
+    .advisory-card.favourable { border-left-color: var(--green); }
+    .advisory-card h3 { margin: 0 0 8px; }
+    .advisory-card h4 { margin: 12px 0 3px; color: var(--navy); font-size: .94rem; }
+    .advisory-card p { margin: 4px 0; }
+
+    .preview {
+      min-height: 200px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    dialog {
+      width: min(460px, calc(100% - 24px));
+      padding: 22px;
+      border: 0;
+      border-radius: 12px;
+      box-shadow: 0 18px 60px #102a4340;
+    }
+
+    dialog::backdrop { background: #102a4380; }
+    .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .storage-note { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    #printReport { display: none; }
+
+    @media (max-width: 850px) {
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab:last-child { grid-column: span 2; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .brand-row { align-items: flex-start; flex-direction: column; }
+      .tabs { gap: 6px; }
+      .tab { padding: 9px; font-size: .86rem; }
+      .form-grid, .settings-grid, .summary-grid { grid-template-columns: 1fr; }
+      .period-bar { align-items: stretch; }
+      .period-bar label, .period-title { width: 100%; }
+      .period-bar label { min-width: 100%; }
+      .kpis { gap: 9px; }
+      .card { padding: 12px; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printReport, #printReport * { visibility: visible !important; }
+      #printReport {
+        position: absolute;
+        inset: 0;
+        display: block !important;
+        width: 100%;
+        padding: 16px;
+        color: #111;
+        background: white;
+        font-size: 10pt;
+      }
+      #printReport h1, #printReport h2 { color: var(--navy); }
+      #printReport table { min-width: 0; font-size: 9pt; }
+      #printReport th, #printReport td { padding: 5px; }
+    }
+  </style>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div>
+        <h1>FluxScout</h1>
+        <p id="brandSubtitle">Darshos — Variance Analysis</p>
+      </div>
+      <span class="tag">Local financial analysis</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="tabs" role="tablist" aria-label="Main sections">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="section-data" data-tab="section-data"><small>01 /</small> Financial Data</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="section-dashboard" data-tab="section-dashboard"><small>02 /</small> Performance Dashboard</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="section-report" data-tab="section-report"><small>03 /</small> Variance Report</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="section-advisory" data-tab="section-advisory"><small>04 /</small> Advisory &amp; Recovery Plans</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="section-share" data-tab="section-share"><small>05 /</small> Share and Export</button>
+    </nav>
+
+    <div id="dependencyStatus" class="notice info" role="status"></div>
+    <div id="demoBanner" class="notice warning hidden" role="status">
+      HYPOTHETICAL SAMPLE DATA: demo figures are illustrative, not actual financial results.
+    </div>
+    <div id="missingBanner" class="notice warning hidden" role="status"></div>
+    <div id="appMessage" class="notice hidden" role="status"></div>
+
+    <section class="section active panel" id="section-data" role="tabpanel">
+      <h2 class="section-heading">01 / Financial Data</h2>
+      <p class="section-intro">Maintain the master dataset here. Period filters select records for analysis without deleting or changing the master.</p>
+
+      <h3>Entry details</h3>
+      <form id="entryForm">
+        <div class="grid form-grid">
+          <label for="entryYear">Year
+            <input id="entryYear" inputmode="numeric" maxlength="4" placeholder="2026" required>
+          </label>
+          <label for="entryParticular">Particular
+            <input id="entryParticular" maxlength="120" placeholder="Product sales" required>
+          </label>
+          <label for="entryType">Type
+            <select id="entryType" required>
+              <option>Revenue</option>
+              <option>Cost</option>
+            </select>
+          </label>
+          <label for="entryBudget">Budget
+            <input id="entryBudget" type="number" min="0" step="any" required>
+          </label>
+          <label for="entryActual">Actual
+            <input id="entryActual" type="number" min="0" step="any" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="entrySubmit" type="submit">Add Entry</button>
+          <button class="btn hidden" id="cancelEdit" type="button">Cancel Edit</button>
+        </div>
+      </form>
+
+      <h3>Excel upload</h3>
+      <p class="muted">Required columns, in order: Year | Particular | Type | Budget | Actual. Headers are case-insensitive; surrounding spaces are ignored.</p>
+      <label for="excelFile">Choose an .xlsx file
+        <input id="excelFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </label>
+      <div class="actions">
+        <button class="btn primary" id="analyzeExcel" type="button">Analyze Excel &amp; Generate Report</button>
+        <button class="btn" id="downloadXlsx" type="button">Download .xlsx Template</button>
+        <button class="btn" id="downloadCsvTemplate" type="button">Download CSV Template</button>
+        <button class="btn" id="loadDemo" type="button">Load Demo Data</button>
+      </div>
+
+      <h3>Master entries</h3>
+      <p class="muted">Edit or delete individual rows. Entries outside the selected period remain in this master list.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Year</th><th>Particular</th><th>Type</th><th class="num">Budgeted</th><th class="num">Actual</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="masterRows"></tbody>
+        </table>
+      </div>
+
+      <h3>Brand and analysis settings</h3>
+      <div class="grid settings-grid">
+        <label for="brandName">Startup / brand name
+          <input id="brandName" maxlength="60">
+        </label>
+        <label for="currencySymbol">Currency symbol
+          <input id="currencySymbol" maxlength="8">
+        </label>
+        <label for="currencyCode">Currency code
+          <input id="currencyCode" maxlength="8">
+        </label>
+      </div>
+      <p class="help">The symbol is used for displayed money values; the code is saved as a preference.</p>
+      <div class="grid settings-grid" style="margin-top:12px">
+        <label for="threshold">High-priority variance threshold (%)
+          <input id="threshold" type="number" min="0" step="any">
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn danger" id="clearData" type="button">Clear Data</button>
+      </div>
+      <p class="storage-note">Browser storage is unencrypted and can be cleared by the browser — export a backup regularly.</p>
+    </section>
+
+    <section class="section panel" id="section-dashboard" role="tabpanel">
+      <h2 class="section-heading">02 / Performance Dashboard</h2>
+      <p class="section-intro">Period KPIs and charts reflect only the selected years.</p>
+      <div class="period-bar" aria-label="Dashboard analysis period"></div>
+      <div id="dashboardKpis" class="grid kpis"></div>
+      <div id="chartUnavailable" class="notice info hidden" role="status"></div>
+      <div class="chart-grid">
+        <div class="chart-card"><h3>Budgeted vs Actual Revenue by Year</h3><canvas id="chartRevenue" aria-label="Budgeted and actual revenue by year"></canvas></div>
+        <div class="chart-card"><h3>Budgeted vs Actual Costs by Year</h3><canvas id="chartCosts" aria-label="Budgeted and actual costs by year"></canvas></div>
+        <div class="chart-card"><h3>Budgeted vs Actual Profit by Year</h3><canvas id="chartProfit" aria-label="Budgeted and actual profit by year"></canvas></div>
+        <div class="chart-card"><h3>Year-wise Profit Variance</h3><canvas id="chartProfitVariance" aria-label="Year-wise profit variance"></canvas></div>
+        <div class="chart-card"><h3>Favourable vs Adverse Variance Distribution (line-item counts)</h3><canvas id="chartDistribution" aria-label="Counts of favourable and adverse line items"></canvas></div>
+      </div>
+    </section>
+
+    <section class="section panel" id="section-report" role="tabpanel">
+      <h2 class="section-heading">03 / Variance Report</h2>
+      <p class="section-intro">Revenue variance = Actual − Budget. Cost variance = Budget − Actual. Variance percentage is N/A when budget is zero.</p>
+      <div class="period-bar" aria-label="Report analysis period"></div>
+      <div id="overallSummary"></div>
+      <h3>Year-wise summaries</h3>
+      <div id="yearSummaries" class="summary-grid"></div>
+      <h3>Detailed variance table</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Year</th><th>Particular</th><th>Type</th><th class="num">Budgeted</th><th class="num">Actual</th><th class="num">Variance</th><th class="num">Variance %</th><th>Status</th></tr>
+          </thead>
+          <tbody id="varianceRows"></tbody>
+        </table>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card"><h3>Top 3 Largest Favourable</h3><div id="topFavourable"></div></div>
+        <div class="summary-card"><h3>Top 3 Largest Adverse</h3><div id="topAdverse"></div></div>
+      </div>
+    </section>
+
+    <section class="section panel" id="section-advisory" role="tabpanel">
+      <h2 class="section-heading">04 / Advisory &amp; Recovery Plans</h2>
+      <p class="section-intro"><strong>Rule-based analysis — not live generative AI.</strong> Explanations are hypotheses unless the supplied data proves a fact.</p>
+      <div class="period-bar" aria-label="Advisory analysis period"></div>
+      <div id="priorityAlerts"></div>
+      <div id="advisoryList"></div>
+      <p class="muted">This analysis is informational and does not guarantee recovery or replace professional financial judgement.</p>
+    </section>
+
+    <section class="section panel" id="section-share" role="tabpanel">
+      <h2 class="section-heading">05 / Share and Export</h2>
+      <p class="section-intro">Exports and shares contain only the selected period. Review the preview before copying, exporting, printing, or sharing.</p>
+      <div class="period-bar" aria-label="Share analysis period"></div>
+      <label for="sharePreview">Report preview
+        <textarea id="sharePreview" class="preview" readonly></textarea>
+      </label>
+      <div class="actions">
+        <button class="btn primary" id="copyReport" type="button">Copy Financial Report</button>
+        <button class="btn" id="exportCsv" type="button">Export CSV</button>
+        <button class="btn" id="printReportButton" type="button">Print Report / Save as PDF</button>
+        <button class="btn" id="shareWhatsApp" type="button">Share via WhatsApp</button>
+        <button class="btn" id="shareEmail" type="button">Share via Email</button>
+      </div>
+      <p class="muted">WhatsApp and email open your device's share destination; review it before sending.</p>
+    </section>
+  </main>
+
+  <div id="printReport" aria-hidden="true"></div>
+
+  <dialog id="importDialog" aria-labelledby="importDialogTitle">
+    <h2 id="importDialogTitle">Import Excel data</h2>
+    <p id="importDialogMessage">Choose whether to replace the master dataset or append these rows.</p>
+    <div class="dialog-actions">
+      <button class="btn primary" id="replaceImport" type="button">Replace all</button>
+      <button class="btn" id="appendImport" type="button">Append to master</button>
+      <button class="btn" id="cancelImport" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <script>
+    /* FluxScout. Calculations, persistence, and analysis run locally. */
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      const STORAGE_KEY = "varianceiq18_state";
+      const defaults = {
+        brand: "Darshos",
+        currencySymbol: "₹",
+        currencyCode: "INR",
+        entries: [],
+        mode: "single",
+        selectedYear: new Date().getFullYear(),
+        startYear: new Date().getFullYear(),
+        endYear: new Date().getFullYear(),
+        threshold: 10,
+        demoLoaded: false
+      };
+
+      let state = loadState();
+      let editingIndex = null;
+      let pendingImport = null;
+      let charts = {};
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      // Restore saved settings and valid master rows from local storage.
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!saved || typeof saved !== "object") return { ...defaults };
+          return {
+            ...defaults,
+            ...saved,
+            entries: Array.isArray(saved.entries) ? saved.entries.filter(validEntry) : []
+          };
+        } catch {
+          return { ...defaults };
+        }
+      }
+
+      function validEntry(row) {
+        return row &&
+          Number.isInteger(Number(row.Year)) &&
+          Number(row.Year) >= 0 &&
+          Number(row.Year) <= 9999 &&
+          typeof row.Particular === "string" &&
+          row.Particular.trim() !== "" &&
+          ["Revenue", "Cost"].includes(row.Type) &&
+          Number.isFinite(Number(row.Budget)) &&
+          Number(row.Budget) >= 0 &&
+          Number.isFinite(Number(row.Actual)) &&
+          Number(row.Actual) >= 0;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showMessage("Could not save to browser storage. Export a backup and check available storage.", "error");
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function money(value) {
+        return `${state.currencySymbol}${(Number(value) || 0).toLocaleString("en-IN", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function numberText(value) {
+        return (Number(value) || 0).toLocaleString("en-IN", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function showMessage(text, kind = "info") {
+        const node = $("#appMessage");
+        node.textContent = text;
+        node.className = `notice ${kind}`;
+        window.setTimeout(() => node.classList.add("hidden"), 6500);
+      }
+
+      // Apply the required type-specific variance formula and zero-budget status.
+      function analyzeRow(row) {
+        const budget = Number(row.Budget);
+        const actual = Number(row.Actual);
+        const variance = row.Type === "Revenue" ? actual - budget : budget - actual;
+        const percent = budget === 0 ? null : variance / budget * 100;
+        let status;
+
+        if (budget === 0 && actual !== 0) status = "Manual Review";
+        else if (variance > 0) status = "Favourable";
+        else if (variance < 0) status = "Adverse";
+        else status = "On Budget";
+
+        return { variance, percent, status };
+      }
+
+      function statusClass(status) {
+        return {
+          "Favourable": "favourable",
+          "Adverse": "adverse",
+          "On Budget": "on-budget",
+          "Manual Review": "manual-review"
+        }[status] || "on-budget";
+      }
+
+      function varianceClass(value) {
+        return value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
+      }
+
+      function availableYears() {
+        return [...new Set(state.entries.map(row => Number(row.Year)))].sort((a, b) => a - b);
+      }
+
+      function rangeOptions() {
+        const years = availableYears();
+        if (!years.length) return [new Date().getFullYear()];
+        return Array.from({ length: years[years.length - 1] - years[0] + 1 },
+          (_, index) => years[0] + index);
+      }
+
+      // Period controls select data; they never alter the master entries.
+      function renderPeriodBars() {
+        const yearsPresent = availableYears();
+        const yearsInRange = rangeOptions();
+        const singleYears = yearsPresent.length ? yearsPresent : yearsInRange;
+
+        if (!singleYears.includes(Number(state.selectedYear))) state.selectedYear = singleYears[0];
+        if (!yearsInRange.includes(Number(state.startYear))) state.startYear = yearsInRange[0];
+        if (!yearsInRange.includes(Number(state.endYear))) state.endYear = yearsInRange[yearsInRange.length - 1];
+        if (Number(state.endYear) < Number(state.startYear)) state.endYear = state.startYear;
+
+        const options = years => years.map(year => `<option value="${year}">${year}</option>`).join("");
+
+        $$(".period-bar").forEach((bar, index) => {
+          bar.innerHTML = `
+            <span class="period-title">Analysis period</span>
+            <label for="periodMode${index}">Mode
+              <select id="periodMode${index}" class="period-mode">
+                <option value="single">Single Year</option>
+                <option value="five">Five Years</option>
+                <option value="custom">Custom Period</option>
+              </select>
+            </label>
+            <label class="period-single" for="periodYear${index}">Year
+              <select id="periodYear${index}" class="period-year">${options(singleYears)}</select>
+            </label>
+            <label class="period-start" for="periodStart${index}">Start year
+              <select id="periodStart${index}" class="period-start-select">${options(yearsInRange)}</select>
+            </label>
+            <label class="period-end-wrap" for="periodEnd${index}">End year
+              <select id="periodEnd${index}" class="period-end">${options(yearsInRange)}</select>
+            </label>
+            <span class="period-five-end muted"></span>`;
+
+          $(".period-mode", bar).value = state.mode;
+          $(".period-year", bar).value = String(state.selectedYear);
+          $(".period-start-select", bar).value = String(state.startYear);
+          $(".period-end", bar).value = String(state.endYear);
+          updatePeriodVisibility(bar);
+        });
+
+        $$(".period-bar").forEach(bar => {
+          $(".period-mode", bar).addEventListener("change", event => {
+            state.mode = event.target.value;
+            if (state.mode === "five") state.endYear = Number(state.startYear) + 4;
+            saveState();
+            renderAll();
+          });
+
+          $(".period-year", bar).addEventListener("change", event => {
+            state.selectedYear = Number(event.target.value);
+            saveState();
+            renderAll();
+          });
+
+          $(".period-start-select", bar).addEventListener("change", event => {
+            state.startYear = Number(event.target.value);
+            if (state.mode === "five") state.endYear = state.startYear + 4;
+            else if (state.endYear < state.startYear) state.endYear = state.startYear;
+            saveState();
+            renderAll();
+          });
+
+          $(".period-end", bar).addEventListener("change", event => {
+            state.endYear = Number(event.target.value);
+            if (state.endYear < state.startYear) state.startYear = state.endYear;
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function updatePeriodVisibility(bar) {
+        const single = state.mode === "single";
+        const five = state.mode === "five";
+        $(".period-single", bar).classList.toggle("hidden", !single);
+        $(".period-start", bar).classList.toggle("hidden", single);
+        $(".period-end-wrap", bar).classList.toggle("hidden", single || five);
+        $(".period-five-end", bar).classList.toggle("hidden", !five);
+
+        if (five) {
+          $(".period-five-end", bar).textContent = `End year: ${Number(state.startYear) + 4}`;
+        }
+      }
+
+      function selectedYears() {
+        if (state.mode === "single") return [Number(state.selectedYear)];
+        const start = Number(state.startYear);
+        const end = state.mode === "five" ? start + 4 : Number(state.endYear);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return [];
+        return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+      }
+
+      // Calculate summaries only from rows that exist in the requested period.
+      function analyzePeriod() {
+        const years = selectedYears();
+        const yearSet = new Set(years);
+        const rows = state.entries.filter(row => yearSet.has(Number(row.Year)));
+        const included = [...new Set(rows.map(row => Number(row.Year)))].sort((a, b) => a - b);
+        const missing = years.filter(year => !included.includes(year));
+
+        const totals = rows.reduce((acc, row) => {
+          const budget = Number(row.Budget);
+          const actual = Number(row.Actual);
+
+          if (row.Type === "Revenue") {
+            acc.budgetRevenue += budget;
+            acc.actualRevenue += actual;
+          } else {
+            acc.budgetCosts += budget;
+            acc.actualCosts += actual;
+          }
+
+          const result = analyzeRow(row);
+          acc.counts[result.status] += 1;
+          return acc;
+        }, {
+          budgetRevenue: 0,
+          actualRevenue: 0,
+          budgetCosts: 0,
+          actualCosts: 0,
+          counts: { "Favourable": 0, "Adverse": 0, "On Budget": 0, "Manual Review": 0 }
+        });
+
+        totals.budgetProfit = totals.budgetRevenue - totals.budgetCosts;
+        totals.actualProfit = totals.actualRevenue - totals.actualCosts;
+        totals.profitVariance = totals.actualProfit - totals.budgetProfit;
+
+        const byYear = years.map(year => {
+          const yearRows = rows.filter(row => Number(row.Year) === year);
+          if (!yearRows.length) return { year, missing: true };
+
+          const result = yearRows.reduce((acc, row) => {
+            if (row.Type === "Revenue") {
+              acc.budgetRevenue += Number(row.Budget);
+              acc.actualRevenue += Number(row.Actual);
+            } else {
+              acc.budgetCosts += Number(row.Budget);
+              acc.actualCosts += Number(row.Actual);
+            }
+            return acc;
+          }, { budgetRevenue: 0, actualRevenue: 0, budgetCosts: 0, actualCosts: 0 });
+
+          result.year = year;
+          result.budgetProfit = result.budgetRevenue - result.budgetCosts;
+          result.actualProfit = result.actualRevenue - result.actualCosts;
+          result.profitVariance = result.actualProfit - result.budgetProfit;
+          return result;
+        });
+
+        return { years, rows, included, missing, totals, byYear };
+      }
+
+      function renderMaster() {
+        $("#masterRows").innerHTML = state.entries.length
+          ? state.entries.map((row, index) => `
+              <tr>
+                <td>${row.Year}</td>
+                <td>${escapeHtml(row.Particular)}</td>
+                <td>${row.Type}</td>
+                <td class="num">${money(row.Budget)}</td>
+                <td class="num">${money(row.Actual)}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn small edit-row" data-index="${index}" type="button">Edit</button>
+                    <button class="btn small danger delete-row" data-index="${index}" type="button">Delete</button>
+                  </div>
+                </td>
+              </tr>`).join("")
+          : `<tr><td colspan="6" class="muted">No master entries yet.</td></tr>`;
+      }
+
+      function renderDashboard(data) {
+        const totals = data.totals;
+        const cards = [
+          ["Total Budgeted Revenue", money(totals.budgetRevenue)],
+          ["Total Actual Revenue", money(totals.actualRevenue)],
+          ["Total Budgeted Costs", money(totals.budgetCosts)],
+          ["Total Actual Costs", money(totals.actualCosts)],
+          ["Budgeted Profit", money(totals.budgetProfit)],
+          ["Actual Profit", money(totals.actualProfit)],
+          ["Net Profit Variance", money(totals.profitVariance), varianceClass(totals.profitVariance)],
+          ["Favourable / Adverse / On Budget", `${totals.counts["Favourable"]} / ${totals.counts["Adverse"]} / ${totals.counts["On Budget"]}`],
+          ["Manual Review", String(totals.counts["Manual Review"])],
+          ["Years Analyzed", data.included.length ? data.included.join(", ") : "None"],
+          ["Missing Years", data.missing.length ? data.missing.join(", ") : "None"]
+        ];
+
+        $("#dashboardKpis").innerHTML = cards.map(([label, value, className = ""]) => `
+          <div class="card">
+            <span class="label">${label}</span>
+            <strong class="value ${className}">${escapeHtml(value)}</strong>
+          </div>`).join("");
+      }
+
+      function renderTop(selector, list) {
+        $(selector).innerHTML = list.length
+          ? list.map(item => `
+              <p><strong>${escapeHtml(item.row.Particular)}</strong> (${item.row.Year}):
+                <span class="${varianceClass(item.variance)}">${money(item.variance)}</span>
+                · ${item.percent === null ? "N/A" : `${numberText(item.percent)}%`}
+              </p>`).join("")
+          : `<p class="muted">No matching variances in this period.</p>`;
+      }
+
+      function renderReport(data) {
+        const totals = data.totals;
+        const overallStatus = totals.profitVariance > 0
+          ? "Favourable"
+          : totals.profitVariance < 0 ? "Adverse" : "On Budget";
+
+        $("#overallSummary").innerHTML = `
+          <div class="summary-card">
+            <h3>Overall period summary</h3>
+            <p>Budgeted revenue: <strong>${money(totals.budgetRevenue)}</strong> · Actual revenue: <strong>${money(totals.actualRevenue)}</strong></p>
+            <p>Budgeted costs: <strong>${money(totals.budgetCosts)}</strong> · Actual costs: <strong>${money(totals.actualCosts)}</strong></p>
+            <p>Budgeted profit: <strong>${money(totals.budgetProfit)}</strong> · Actual profit: <strong>${money(totals.actualProfit)}</strong></p>
+            <p>Profit variance: <strong class="${varianceClass(totals.profitVariance)}">${money(totals.profitVariance)}</strong>
+              <span class="status ${statusClass(overallStatus)}">${overallStatus}</span>
+            </p>
+            <p>Included years: ${data.included.length ? data.included.join(", ") : "None"} · Missing years: ${data.missing.length ? data.missing.join(", ") : "None"}</p>
+          </div>`;
+
+        $("#yearSummaries").innerHTML = data.byYear.map(item => item.missing
+          ? `<div class="summary-card"><h3>${item.year} — Missing</h3><p>No data for ${item.year}; flagged as missing, not counted as zero.</p></div>`
+          : `<div class="summary-card">
+              <h3>${item.year}</h3>
+              <p>Revenue (budget / actual): ${money(item.budgetRevenue)} / ${money(item.actualRevenue)}</p>
+              <p>Costs (budget / actual): ${money(item.budgetCosts)} / ${money(item.actualCosts)}</p>
+              <p>Profit (budget / actual): ${money(item.budgetProfit)} / ${money(item.actualProfit)}</p>
+              <p>Profit variance: <strong class="${varianceClass(item.profitVariance)}">${money(item.profitVariance)}</strong></p>
+            </div>`).join("") || `<p class="muted">No years in the selected period.</p>`;
+
+        $("#varianceRows").innerHTML = data.rows.length
+          ? data.rows.map(row => {
+              const result = analyzeRow(row);
+              return `<tr>
+                <td>${row.Year}</td>
+                <td>${escapeHtml(row.Particular)}</td>
+                <td>${row.Type}</td>
+                <td class="num">${money(row.Budget)}</td>
+                <td class="num">${money(row.Actual)}</td>
+                <td class="num ${varianceClass(result.variance)}">${money(result.variance)}</td>
+                <td class="num">${result.percent === null ? "N/A" : `${numberText(result.percent)}%`}</td>
+                <td><span class="status ${statusClass(result.status)}">${result.status}</span></td>
+              </tr>`;
+            }).join("")
+          : `<tr><td colspan="8" class="muted">No entries in the selected period.</td></tr>`;
+
+        const ranked = data.rows.map(row => ({ row, ...analyzeRow(row) }));
+        renderTop("#topFavourable", ranked
+          .filter(item => item.status === "Favourable")
+          .sort((a, b) => b.variance - a.variance).slice(0, 3));
+        renderTop("#topAdverse", ranked
+          .filter(item => item.status === "Adverse")
+          .sort((a, b) => a.variance - b.variance).slice(0, 3));
+      }
+
+      function renderAdvisory(data) {
+        const threshold = Math.max(0, Number(state.threshold) || 0);
+        const evaluated = data.rows.map(row => ({ row, ...analyzeRow(row) }));
+        const alerts = evaluated.map(item => {
+          if (item.status === "Manual Review") return { ...item, alert: "Manual Review" };
+          if (item.status === "Adverse" && Math.abs(item.percent) >= threshold) return { ...item, alert: "High Priority" };
+          if (item.status === "Adverse") return { ...item, alert: "Warning" };
+          if (item.status === "On Budget") return { ...item, alert: "On Budget" };
+          return { ...item, alert: "Favourable" };
+        });
+
+        const priority = alerts.filter(item =>
+          ["High Priority", "Warning", "Manual Review"].includes(item.alert));
+
+        $("#priorityAlerts").innerHTML = `<h3>Priority alerts</h3>` + (priority.length
+          ? priority.map(item => `
+              <div class="notice ${item.alert === "High Priority" || item.alert === "Manual Review" ? "error" : "warning"}">
+                <strong>${item.alert}:</strong> ${escapeHtml(item.row.Particular)}
+                (${item.row.Year}, ${item.row.Type}) — variance ${money(item.variance)},
+                ${item.percent === null ? "N/A" : `${numberText(item.percent)}%`}.
+                ${item.alert === "Manual Review" ? "Zero budget with non-zero actual requires human judgement." : ""}
+              </div>`).join("")
+          : `<p class="notice success">No adverse or manual-review alerts for this period.</p>`);
+
+        const material = alerts.filter(item => item.status !== "On Budget");
+        $("#advisoryList").innerHTML = material.length
+          ? material.map(item => {
+              const adverse = item.status === "Adverse" || item.status === "Manual Review";
+              const impact = Math.abs(item.variance);
+              const potential = impact * .25;
+              const impactText = adverse
+                ? `This adverse variance is a ${money(impact)} headwind to the expected period result under the stated variance formula.`
+                : `This favourable variance improves the measured result by ${money(impact)}; confirm it did not come from deferred maintenance, underinvestment, or reduced service.`;
+              const plan = item.row.Type === "Cost"
+                ? "Validate invoices and accruals, identify controllable cost drivers, agree an owner and corrective action, and review commitments before the next close."
+                : "Validate sales recognition and timing, inspect customer and product drivers, confirm collections, and assign an owner to protect the revenue trend.";
+              const recovery = adverse
+                ? `Financial gap: ${money(impact)}. A potential planning scenario is to address 25% (${money(potential)}) of the gap; this is not a guarantee of recovery.`
+                : `Protect the ${money(impact)} favourable outcome while checking that it is sustainable; no recovery is guaranteed or assumed.`;
+
+              return `<article class="advisory-card ${item.alert === "High Priority" ? "high" : item.alert === "Warning" ? "warning" : item.status === "Favourable" ? "favourable" : ""}">
+                <h3>${escapeHtml(item.row.Particular)} — ${item.row.Year}
+                  <span class="status ${statusClass(item.status)}">${item.status}</span>
+                  <span class="muted">(${item.alert})</span>
+                </h3>
+                <p><strong>Variance:</strong> ${money(item.variance)} · ${item.percent === null ? "N/A" : `${numberText(item.percent)}%`}</p>
+                <h4>Business Impact</h4>
+                <p>${impactText}</p>
+                <h4>Possible (hypotheses)</h4>
+                <p>Timing, volume, pricing, scope, estimate changes, or recording differences may explain this result; validate against operational records before acting.</p>
+                <h4>Confirmed (only if data proves it)</h4>
+                <p>The supplied data contains budget and actual amounts only; no root cause is confirmed by these figures.</p>
+                <h4>Corrective Action Plan</h4>
+                <p>${plan}</p>
+                <h4>Recovery Target</h4>
+                <p>${recovery}</p>
+                <h4>Monitoring Strategy</h4>
+                <p>Review this line item, actual-versus-budget variance, profit variance, and relevant collections or commitments weekly; reconcile and reset the forecast at each monthly close.</p>
+              </article>`;
+            }).join("")
+          : `<p class="notice success">No non-zero line-item variances require an advisory in this period.</p>`;
+      }
+
+      // Chart labels are drawn locally with a small Chart.js plugin.
+      const valueLabelsPlugin = {
+        id: "varianceiqValueLabels",
+        afterDatasetsDraw(chart) {
+          const context = chart.ctx;
+          context.save();
+          context.font = "10px sans-serif";
+          context.textAlign = "center";
+          context.fillStyle = "#263746";
+
+          chart.data.datasets.forEach((dataset, datasetIndex) => {
+            chart.getDatasetMeta(datasetIndex).data.forEach((element, index) => {
+              const value = dataset.data[index];
+              if (value === null || value === undefined || !Number.isFinite(Number(value))) return;
+              const position = element.tooltipPosition();
+              const label = chart.config.type === "doughnut"
+                ? String(value)
+                : `${state.currencySymbol}${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+              context.fillText(label, position.x, position.y - 5);
+            });
+          });
+
+          context.restore();
+        }
+      };
+
+      function renderCharts(data) {
+        if (!window.Chart) {
+          $("#chartUnavailable").textContent = "Chart.js could not be loaded. Charts are unavailable; calculations, tables, and manual entry still work.";
+          $("#chartUnavailable").classList.remove("hidden");
+          return;
+        }
+
+        $("#chartUnavailable").classList.add("hidden");
+        Object.values(charts).forEach(chart => chart.destroy());
+        charts = {};
+
+        const labels = data.years.map(year =>
+          data.byYear.find(item => item.year === year).missing ? `${year} (missing)` : String(year));
+        const values = key => data.byYear.map(item => item.missing ? null : item[key]);
+        const baseOptions = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom" },
+            tooltip: {
+              callbacks: {
+                label: context => `${context.dataset.label}: ${money(context.parsed.y ?? context.parsed)}`
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "Year / category" } },
+            y: { title: { display: true, text: `Amount (${state.currencySymbol})` } }
+          }
+        };
+
+        function createBar(id, datasets, beginAtZero = false) {
+          const options = structuredClone(baseOptions);
+          options.scales.y.beginAtZero = beginAtZero;
+          charts[id] = new Chart($(`#${id}`), {
+            type: "bar",
+            data: { labels, datasets },
+            options,
+            plugins: [valueLabelsPlugin]
+          });
+        }
+
+        createBar("chartRevenue", [
+          { label: "Budgeted Revenue", data: values("budgetRevenue"), backgroundColor: "#1769aa" },
+          { label: "Actual Revenue", data: values("actualRevenue"), backgroundColor: "#74a9d8" }
+        ], true);
+
+        createBar("chartCosts", [
+          { label: "Budgeted Costs", data: values("budgetCosts"), backgroundColor: "#1769aa" },
+          { label: "Actual Costs", data: values("actualCosts"), backgroundColor: "#74a9d8" }
+        ], true);
+
+        createBar("chartProfit", [
+          { label: "Budgeted Profit", data: values("budgetProfit"), backgroundColor: "#1769aa" },
+          { label: "Actual Profit", data: values("actualProfit"), backgroundColor: "#74a9d8" }
+        ]);
+
+        createBar("chartProfitVariance", [{
+          label: `Profit Variance (${state.currencySymbol})`,
+          data: values("profitVariance"),
+          backgroundColor: data.byYear.map(item =>
+            item.missing ? "#c9d2da" : item.profitVariance >= 0 ? "#2a9d68" : "#d6493f")
+        }]);
+
+        const favourable = data.totals.counts["Favourable"];
+        const adverse = data.totals.counts["Adverse"];
+        charts.chartDistribution = new Chart($("#chartDistribution"), {
+          type: "doughnut",
+          data: {
+            labels: [`Favourable (${favourable})`, `Adverse (${adverse})`],
+            datasets: [{
+              label: "Line-item count",
+              data: [favourable, adverse],
+              backgroundColor: ["#2a9d68", "#d6493f"]
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom" },
+              tooltip: { callbacks: { label: item => `${item.label}: ${item.raw} line items` } }
+            }
+          },
+          plugins: [valueLabelsPlugin]
+        });
+      }
+
+      function reportText(data) {
+        const totals = data.totals;
+        const period = data.years.length
+          ? `${data.years[0]}–${data.years[data.years.length - 1]}`
+          : "No years";
+        const lines = [
+          `FluxScout — ${state.brand} — Financial Variance Report`,
+          `Period: ${period}`,
+          `Included years: ${data.included.length ? data.included.join(", ") : "None"}`,
+          `Missing years (not counted as zero): ${data.missing.length ? data.missing.join(", ") : "None"}`,
+          `Budgeted Revenue: ${money(totals.budgetRevenue)} | Actual Revenue: ${money(totals.actualRevenue)}`,
+          `Budgeted Costs: ${money(totals.budgetCosts)} | Actual Costs: ${money(totals.actualCosts)}`,
+          `Budgeted Profit: ${money(totals.budgetProfit)} | Actual Profit: ${money(totals.actualProfit)}`,
+          `Profit Variance: ${money(totals.profitVariance)}`,
+          `Line items — Favourable: ${totals.counts["Favourable"]}, Adverse: ${totals.counts["Adverse"]}, On Budget: ${totals.counts["On Budget"]}, Manual Review: ${totals.counts["Manual Review"]}`,
+          "",
+          "Year | Particular | Type | Budgeted | Actual | Variance | Variance % | Status"
+        ];
+
+        data.rows.forEach(row => {
+          const result = analyzeRow(row);
+          lines.push(`${row.Year} | ${row.Particular} | ${row.Type} | ${money(row.Budget)} | ${money(row.Actual)} | ${money(result.variance)} | ${result.percent === null ? "N/A" : `${numberText(result.percent)}%`} | ${result.status}`);
+        });
+
+        if (state.demoLoaded) lines.push("", "HYPOTHETICAL SAMPLE DATA — illustrative only.");
+        return lines.join(String.fromCharCode(10));
+      }
+
+      function renderShareAndPrint(data) {
+        $("#sharePreview").value = reportText(data);
+
+        const rows = data.rows.map(row => {
+          const result = analyzeRow(row);
+          return `<tr>
+            <td>${row.Year}</td>
+            <td>${escapeHtml(row.Particular)}</td>
+            <td>${row.Type}</td>
+            <td>${money(row.Budget)}</td>
+            <td>${money(row.Actual)}</td>
+            <td>${money(result.variance)}</td>
+            <td>${result.percent === null ? "N/A" : `${numberText(result.percent)}%`}</td>
+            <td>${result.status}</td>
+          </tr>`;
+        }).join("");
+
+        $("#printReport").innerHTML = `
+          <h1>FluxScout — ${escapeHtml(state.brand)}</h1>
+          <p>Darshos — Variance Analysis · Period: ${data.years.length ? `${data.years[0]}–${data.years[data.years.length - 1]}` : "No years"}</p>
+          ${state.demoLoaded ? "<p><strong>HYPOTHETICAL SAMPLE DATA — illustrative only.</strong></p>" : ""}
+          <p>Included years: ${data.included.join(", ") || "None"} · Missing years: ${data.missing.join(", ") || "None"} (not counted as zero)</p>
+          <p>Budgeted Revenue: ${money(data.totals.budgetRevenue)} · Actual Revenue: ${money(data.totals.actualRevenue)}</p>
+          <p>Budgeted Costs: ${money(data.totals.budgetCosts)} · Actual Costs: ${money(data.totals.actualCosts)}</p>
+          <p>Budgeted Profit: ${money(data.totals.budgetProfit)} · Actual Profit: ${money(data.totals.actualProfit)} · Profit Variance: ${money(data.totals.profitVariance)}</p>
+          <h2>Detailed variance table</h2>
+          <table>
+            <thead><tr><th>Year</th><th>Particular</th><th>Type</th><th>Budgeted</th><th>Actual</th><th>Variance</th><th>Variance %</th><th>Status</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="8">No entries in selected period.</td></tr>`}</tbody>
+          </table>`;
+      }
+
+      function renderMissing(data) {
+        const banner = $("#missingBanner");
+        if (data.missing.length) {
+          banner.textContent = `No data for ${data.missing.join(", ")} — flagged as missing, not counted as zero.`;
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
+      function renderAll() {
+        $("#brandSubtitle").textContent = `${state.brand} — Variance Analysis`;
+        $("#brandName").value = state.brand;
+        $("#currencySymbol").value = state.currencySymbol;
+        $("#currencyCode").value = state.currencyCode;
+        $("#threshold").value = state.threshold;
+        $("#demoBanner").classList.toggle("hidden", !state.demoLoaded);
+
+        renderPeriodBars();
+        const data = analyzePeriod();
+        renderMissing(data);
+        renderMaster();
+        renderDashboard(data);
+        renderReport(data);
+        renderAdvisory(data);
+        renderCharts(data);
+        renderShareAndPrint(data);
+      }
+
+      // Validate form and imported row values before modifying the master dataset.
+      function validateEntry(values) {
+        const yearText = String(values.Year).trim();
+        if (!/^\d{4}$/.test(yearText)) return "Year must be a 4-digit integer.";
+
+        const particular = String(values.Particular || "").trim();
+        if (!particular) return "Particular is required.";
+        if (!["Revenue", "Cost"].includes(values.Type)) return "Type must be Revenue or Cost.";
+
+        const budget = Number(values.Budget);
+        const actual = Number(values.Actual);
+        if (!Number.isFinite(budget) || budget < 0) return "Budget must be a number greater than or equal to zero.";
+        if (!Number.isFinite(actual) || actual < 0) return "Actual must be a number greater than or equal to zero.";
+
+        return {
+          Year: Number(yearText),
+          Particular: particular,
+          Type: values.Type,
+          Budget: budget,
+          Actual: actual
+        };
+      }
+
+      $("#entryForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const result = validateEntry({
+          Year: $("#entryYear").value,
+          Particular: $("#entryParticular").value,
+          Type: $("#entryType").value,
+          Budget: $("#entryBudget").value,
+          Actual: $("#entryActual").value
+        });
+
+        if (typeof result === "string") {
+          showMessage(result, "error");
+          return;
+        }
+
+        if (editingIndex === null) state.entries.push(result);
+        else state.entries[editingIndex] = result;
+
+        finishEditing();
+        saveState();
+        renderAll();
+        showMessage("Entry saved.", "success");
+      });
+
+      function finishEditing() {
+        editingIndex = null;
+        $("#entryForm").reset();
+        $("#entryType").value = "Revenue";
+        $("#entrySubmit").textContent = "Add Entry";
+        $("#cancelEdit").classList.add("hidden");
+      }
+
+      $("#cancelEdit").addEventListener("click", finishEditing);
+
+      $("#masterRows").addEventListener("click", event => {
+        const edit = event.target.closest(".edit-row");
+        const remove = event.target.closest(".delete-row");
+
+        if (edit) {
+          editingIndex = Number(edit.dataset.index);
+          const row = state.entries[editingIndex];
+          $("#entryYear").value = row.Year;
+          $("#entryParticular").value = row.Particular;
+          $("#entryType").value = row.Type;
+          $("#entryBudget").value = row.Budget;
+          $("#entryActual").value = row.Actual;
+          $("#entrySubmit").textContent = "Save Changes";
+          $("#cancelEdit").classList.remove("hidden");
+          $("#entryYear").focus();
+        }
+
+        if (remove) {
+          const index = Number(remove.dataset.index);
+          if (window.confirm(`Delete "${state.entries[index].Particular}" from the master dataset?`)) {
+            state.entries.splice(index, 1);
+            finishEditing();
+            saveState();
+            renderAll();
+          }
+        }
+      });
+
+      // Persist user-editable branding, currency, and alert threshold.
+      $("#brandName").addEventListener("input", event => {
+        state.brand = event.target.value.trim() || "Darshos";
+        saveState();
+        $("#brandSubtitle").textContent = `${state.brand} — Variance Analysis`;
+      });
+
+      $("#currencySymbol").addEventListener("input", event => {
+        state.currencySymbol = event.target.value || "₹";
+        saveState();
+        renderAll();
+      });
+
+      $("#currencyCode").addEventListener("input", event => {
+        state.currencyCode = event.target.value.trim().toUpperCase() || "INR";
+        saveState();
+      });
+
+      $("#threshold").addEventListener("change", event => {
+        const value = Number(event.target.value);
+        if (!Number.isFinite(value) || value < 0) {
+          event.target.value = state.threshold;
+          showMessage("Threshold must be a number greater than or equal to zero.", "error");
+          return;
+        }
+        state.threshold = value;
+        saveState();
+        renderAll();
+      });
+
+      // Parse the first Excel worksheet, validate its exact column order, then ask append or replace.
+      $("#analyzeExcel").addEventListener("click", async () => {
+        const file = $("#excelFile").files[0];
+        if (!file) {
+          showMessage("Choose an .xlsx file first.", "error");
+          return;
+        }
+        if (!window.XLSX) {
+          showMessage("SheetJS could not be loaded. Excel import is unavailable; manual entry still works.", "error");
+          return;
+        }
+
+        try {
+          const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+          const expected = ["year", "particular", "type", "budget", "actual"];
+          const header = (matrix[0] || []).map(value => String(value).trim().toLowerCase());
+
+          if (header.length !== 5 || header.some((value, index) => value !== expected[index])) {
+            throw new Error("The first sheet must have exactly these five columns, in order: Year | Particular | Type | Budget | Actual.");
+          }
+
+          const inputRows = matrix.slice(1).filter(row =>
+            row.some(value => String(value).trim() !== ""));
+
+          if (!inputRows.length) throw new Error("The workbook contains no data rows.");
+
+          pendingImport = inputRows.map((row, index) => {
+            const rawType = String(row[2]).trim();
+            const type = rawType.toLowerCase() === "revenue"
+              ? "Revenue"
+              : rawType.toLowerCase() === "cost" ? "Cost" : rawType;
+            const result = validateEntry({
+              Year: String(row[0]).trim(),
+              Particular: row[1],
+              Type: type,
+              Budget: row[3],
+              Actual: row[4]
+            });
+            if (typeof result === "string") throw new Error(`Row ${index + 2}: ${result}`);
+            return result;
+          });
+
+          $("#importDialogMessage").textContent =
+            `${pendingImport.length} valid rows found. Replace the master dataset or append these rows?`;
+          $("#importDialog").showModal();
+        } catch (error) {
+          showMessage(`Excel import failed: ${error.message}`, "error");
+        }
+      });
+
+      function completeImport(replace) {
+        if (!pendingImport) return;
+        state.entries = replace ? pendingImport : state.entries.concat(pendingImport);
+        state.demoLoaded = false;
+        pendingImport = null;
+        $("#importDialog").close();
+        saveState();
+        renderAll();
+        $('[data-tab="section-dashboard"]').click();
+        showMessage("Excel data loaded and analysis updated.", "success");
+      }
+
+      $("#replaceImport").addEventListener("click", () => completeImport(true));
+      $("#appendImport").addEventListener("click", () => completeImport(false));
+      $("#cancelImport").addEventListener("click", () => {
+        pendingImport = null;
+        $("#importDialog").close();
+      });
+
+      // Workbook template contains exact headers, examples, and a hypothetical-data note sheet.
+      $("#downloadXlsx").addEventListener("click", () => {
+        if (!window.XLSX) {
+          showMessage("SheetJS could not be loaded. The .xlsx template is unavailable.", "error");
+          return;
+        }
+
+        const dataSheet = XLSX.utils.aoa_to_sheet([
+          ["Year", "Particular", "Type", "Budget", "Actual"],
+          [2026, "Product sales", "Revenue", 100000, 108000],
+          [2026, "Operating expenses", "Cost", 42000, 45000],
+          [2026, "Service revenue", "Revenue", 25000, 25000]
+        ]);
+        const noteSheet = XLSX.utils.aoa_to_sheet([
+          ["Note"],
+          ["All example figures in this template are HYPOTHETICAL and for demonstration only."]
+        ]);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, dataSheet, "Financial Data");
+        XLSX.utils.book_append_sheet(workbook, noteSheet, "Read Me");
+        XLSX.writeFile(workbook, "FluxScout-Template.xlsx");
+      });
+
+      function csvCell(value) {
+        return `"${String(value ?? "").replace(/"/g, '""')}"`;
+      }
+
+      function downloadBlob(content, filename, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      $("#downloadCsvTemplate").addEventListener("click", () => {
+        const rows = [
+          ["Year", "Particular", "Type", "Budget", "Actual"],
+          [2026, "Product sales", "Revenue", 100000, 108000],
+          [2026, "Operating expenses", "Cost", 42000, 45000],
+          [2026, "Service revenue", "Revenue", 25000, 25000]
+        ];
+        const csv = rows.map(row => row.map(csvCell).join(",")).join(String.fromCharCode(13, 10));
+        downloadBlob(String.fromCharCode(0xFEFF) + csv, "FluxScout-Template.csv", "text/csv;charset=utf-8");
+      });
+
+      // Demo deliberately covers missing years, on-budget variance, and both zero-budget review types.
+      $("#loadDemo").addEventListener("click", () => {
+        state.entries = [
+          { Year: 2024, Particular: "Product sales", Type: "Revenue", Budget: 120000, Actual: 132000 },
+          { Year: 2024, Particular: "Consulting revenue", Type: "Revenue", Budget: 30000, Actual: 30000 },
+          { Year: 2024, Particular: "Operating costs", Type: "Cost", Budget: 50000, Actual: 57000 },
+          { Year: 2024, Particular: "Zero-budget event revenue", Type: "Revenue", Budget: 0, Actual: 5000 },
+          { Year: 2024, Particular: "Unbudgeted equipment cost", Type: "Cost", Budget: 0, Actual: 1200 },
+          { Year: 2026, Particular: "Product sales", Type: "Revenue", Budget: 140000, Actual: 137000 },
+          { Year: 2026, Particular: "Payroll", Type: "Cost", Budget: 62000, Actual: 59000 },
+          { Year: 2026, Particular: "Marketing", Type: "Cost", Budget: 14000, Actual: 15400 }
+        ];
+        state.demoLoaded = true;
+        state.mode = "five";
+        state.startYear = 2024;
+        state.endYear = 2028;
+        state.selectedYear = 2024;
+        saveState();
+        renderAll();
+        showMessage("Hypothetical demo data loaded. The missing year and zero-budget review cases are intentional.", "success");
+      });
+
+      $("#clearData").addEventListener("click", () => {
+        if (!window.confirm("Clear all master entries and saved preferences from this browser?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = { ...defaults };
+        finishEditing();
+        saveState();
+        renderAll();
+        showMessage("Local data and preferences cleared.", "success");
+      });
+
+      // All report exports use the current period rather than the full master dataset.
+      $("#exportCsv").addEventListener("click", () => {
+        const data = analyzePeriod();
+        const rows = [["Year", "Particular", "Type", "Budgeted", "Actual", "Variance", "Variance %", "Status"]];
+
+        data.rows.forEach(row => {
+          const result = analyzeRow(row);
+          rows.push([
+            row.Year,
+            row.Particular,
+            row.Type,
+            row.Budget,
+            row.Actual,
+            result.variance,
+            result.percent === null ? "N/A" : result.percent,
+            result.status
+          ]);
+        });
+
+        const csv = rows.map(row => row.map(csvCell).join(",")).join(String.fromCharCode(13, 10));
+        downloadBlob(String.fromCharCode(0xFEFF) + csv, "FluxScout-Report.csv", "text/csv;charset=utf-8");
+      });
+
+      $("#copyReport").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText($("#sharePreview").value);
+          showMessage("Financial report copied to clipboard.", "success");
+        } catch {
+          $("#sharePreview").focus();
+          $("#sharePreview").select();
+          const copied = document.execCommand("copy");
+          showMessage(
+            copied ? "Financial report copied to clipboard." : "Clipboard access was unavailable; select and copy the preview manually.",
+            copied ? "success" : "warning"
+          );
+        }
+      });
+
+      $("#printReportButton").addEventListener("click", () => window.print());
+
+      $("#shareWhatsApp").addEventListener("click", () => {
+        const text = $("#sharePreview").value;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      });
+
+      $("#shareEmail").addEventListener("click", () => {
+        const subject = `FluxScout Financial Report — ${state.brand}`;
+        const body = $("#sharePreview").value;
+        window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+
+      // Show only the selected one of the five requested sections.
+      $$(".tab").forEach(tab => tab.addEventListener("click", () => {
+        $$(".tab").forEach(item => item.setAttribute("aria-selected", String(item === tab)));
+        $$(".section").forEach(section =>
+          section.classList.toggle("active", section.id === tab.dataset.tab));
+        tab.focus();
+      }));
+
+      const unavailable = [];
+      if (!window.XLSX) unavailable.push("Excel tools unavailable because the SheetJS CDN did not load");
+      if (!window.Chart) unavailable.push("charts unavailable because the Chart.js CDN did not load");
+
+      $("#dependencyStatus").textContent = unavailable.length
+        ? `${unavailable.join("; ")}. Manual entry, calculations, tables, and browser persistence remain available.`
+        : "Excel workbook tools and charts are ready. All calculations run locally in this browser.";
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
